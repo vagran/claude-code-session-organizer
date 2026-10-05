@@ -294,4 +294,15 @@ describe('LivenessTracker — the registry status', () => {
     await h.tracker.tick();
     expect(h.tracker.liveness.get('a')!.state).toEqual({ kind: 'running' });
   });
+  it('a finished turn while busy is a background agent at work — running, in the background', async () => {
+    const t0 = 100 * H;
+    let status = 'busy';                                      // the agent runs in-process: no child shell
+    const h = harness([main('a', t0 - 2 * MIN)], { '/p/-w/a.jsonl': { verdict: 'turn-ended', lastTs: t0 - 2 * MIN } }, t0,
+      { processes: async () => ({ toolRunning: () => false, backgroundTasks: () => 0, status: () => status }) });
+    await h.tracker.sweep();
+    expect(h.tracker.liveness.get('a')!.state).toEqual({ kind: 'running', background: true });
+    status = 'idle';                                          // the agent reported, and that turn ended too
+    await h.tracker.tick();
+    expect(h.tracker.liveness.get('a')!.state).toEqual({ kind: 'attention', reason: 'your-turn' });
+  });
 });

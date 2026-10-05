@@ -146,7 +146,9 @@ export class LivenessTracker {
       const status = snap.status(t.sessionId);
       t.proc = t.info.verdict === 'awaiting-tool'
         ? { ...(status ? { status } : {}), toolRunning: snap.toolRunning(t.sessionId, t.info.lastTs ?? t.main.mtimeMs) }
-        : { background: snap.backgroundTasks(t.sessionId) > 0 };
+        // A background agent runs inside the Claude Code process — no child shell to count — but the
+        // registry stays `busy` until it is done, where a turn that ends with nothing pending goes `idle`.
+        : { background: snap.backgroundTasks(t.sessionId) > 0 || status === 'busy' };
     }
   }
 

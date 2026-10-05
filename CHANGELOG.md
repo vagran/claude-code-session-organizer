@@ -29,7 +29,10 @@ wrapped in) now shows as running in the background: a turning `sync` glyph,
 "background · 3m", no bell. It still counts as running in the status bar. It
 turns into "your turn" when the last task ends. Linux only, like the long-command
 check: one read of the process registry and `/proc` per refresh, and only when
-some session is waiting on a tool or has ended its turn.
+some session is waiting on a tool or has ended its turn. A background agent runs
+inside the Claude Code process and starts no shell, so it is read from the process
+registry instead: a finished turn while the registry still says `busy` is running
+in the background too.
 
 **A long command no longer rings the bell.** A tool call with no result for 60
 seconds showed 🔔 "waiting on a tool or a permission prompt", because the

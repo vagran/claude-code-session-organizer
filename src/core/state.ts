@@ -125,6 +125,7 @@ export const classifyTail = (text: string): TailVerdict => readTailInfo(text).ve
  *    process started with the call) keeps it, and failing both the quiet rule decides.
  *  - a finished turn: `background` — its background tasks run on, and each event starts a turn of
  *    its own. A pause in work that goes on is not your turn: running, in the background, no bell.
+ *    Bash tasks show as child shells; a background agent runs in-process and shows only as `busy`.
  */
 export interface ProcFacts { status?: string; toolRunning?: boolean; background?: boolean }
 

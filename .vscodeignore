@@ -5,6 +5,8 @@ test/**
 test-e2e/**
 scripts/**
 docs/**
+CLAUDE.md
+AGENTS.md
 out/**
 node_modules/**
 .superpowers/**
