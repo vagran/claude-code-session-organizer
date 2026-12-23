@@ -5,7 +5,7 @@ export const projectDirName = (p: string): string => p.replace(/[^A-Za-z0-9]/g, 
 
 /**
  * Does a session belong to a workspace described by `roots` (its folders, their main checkouts
- * and every worktree of those repos)? The last recorded cwd decides when there is one — it is
+ * and every worktree of those repos)? The session's folder (`cwd`) decides when there is one — it is
  * authoritative even when the project-directory name disagrees (F6). Only a session with no cwd
  * falls back to that name. No roots means no workspace is open: everything is in scope.
  */

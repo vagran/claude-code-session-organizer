@@ -1,4 +1,4 @@
-export const INDEX_VERSION = 2;
+export const INDEX_VERSION = 3;
 
 /** 'u' your prompt · 'a' Claude prose · 't' session title · 'sub' subagent prose */
 export type Role = 'u' | 'a' | 't' | 'sub';
@@ -14,7 +14,7 @@ export interface SessionMeta {
   extraFiles: string[];
   /** Sanitized ~/.claude/projects dir name. GROUPING HINT ONLY — never a path (F6). */
   projectDir: string;
-  /** LAST cwd recorded in the file (F6). */
+  /** The session's folder: the last recorded cwd that matches `projectDir`, else the last one (F6). */
   cwd: string | null;
   cwdExists: boolean;
   title: string | null;

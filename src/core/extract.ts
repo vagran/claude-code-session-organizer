@@ -1,5 +1,6 @@
 import type { ProseMsg, SessionMeta, Role } from './types.js';
 import type { SourceFile } from './discover.js';
+import { projectDirName } from './scope.js';
 
 export type BareProse = Omit<ProseMsg, 's'>;
 export type BareMeta = Omit<SessionMeta, 'cwdExists' | 'extraFiles'>;
@@ -29,7 +30,8 @@ export function extractSession(file: SourceFile, text: string): { meta: BareMeta
   const prose: BareProse[] = [];
   const branches = new Set<string>();
   const prLinks = new Set<number>();
-  let cwd: string | null = null;
+  let lastCwd: string | null = null;
+  let homeCwd: string | null = null;          // the last cwd that names the directory the file is in
   let aiTitle: string | null = null;
   let customTitle: string | null = null;      // L12: written by "Rename Session Tab"; beats every ai-title
   let firstTs = 0, lastTs = 0, msgCount = 0;
@@ -38,7 +40,12 @@ export function extractSession(file: SourceFile, text: string): { meta: BareMeta
     const d = parse(raw);
     if (!d) continue;
 
-    if (typeof d.cwd === 'string' && d.cwd) cwd = d.cwd;            // LAST wins (F6)
+    // A `cd` in the session's shell changes the recorded cwd, even to another repository, but not
+    // the project the session belongs to: Claude Code keeps the file where it was (F6).
+    if (typeof d.cwd === 'string' && d.cwd && d.cwd !== lastCwd) {
+      lastCwd = d.cwd;
+      if (projectDirName(d.cwd) === file.projectDir) homeCwd = d.cwd;
+    }
     if (typeof d.gitBranch === 'string' && d.gitBranch) branches.add(d.gitBranch);
 
     const ts = d.timestamp ? Date.parse(d.timestamp) : NaN;
@@ -63,7 +70,7 @@ export function extractSession(file: SourceFile, text: string): { meta: BareMeta
   return {
     meta: {
       sessionId: file.sessionId, file: file.path, projectDir: file.projectDir,
-      cwd, title: customTitle ?? aiTitle, branches: [...branches], prLinks: [...prLinks],
+      cwd: homeCwd ?? lastCwd, title: customTitle ?? aiTitle, branches: [...branches], prLinks: [...prLinks],
       firstTs, lastTs, msgCount, mtimeMs: file.mtimeMs, size: file.size,
     },
     prose,

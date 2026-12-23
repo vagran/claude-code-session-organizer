@@ -86,6 +86,10 @@ project dirs (manual recovery, `EnterWorktree`). Measured: **47% of sessions sit
 in a directory whose name disagrees with their actual cwd**, and **78% record
 more than one cwd** across their lifetime. The per-line `cwd` field is the only
 source of truth; the directory name is a grouping hint only.
+It may choose between the recorded values, though: a `cd` in the session's shell also
+changes `cwd`, even to another repository, while the file stays in its project directory.
+So the session's folder is the last `cwd` whose sanitized form is the directory name, and
+the last `cwd` of all when none is (a file that was moved).
 
 **F7 — VS Code's QuickPick applies its own fuzzy filter over `label`** on top of
 supplied items. Since we match on content, that second filter would silently drop
@@ -136,7 +140,7 @@ interface SessionMeta {
   sessionId:  string;       // uuid; filename stem; passed to Claude Code
   file:       string;       // absolute path to the .jsonl
   projectDir: string;       // sanitized dir name — GROUPING HINT ONLY, never a path
-  cwd:        string|null;  // LAST recorded cwd in the file (F6)
+  cwd:        string|null;  // the session's folder, from the recorded cwds (F6)
   cwdExists:  boolean;      // validated at index time
   title:      string|null;  // last ai-title record
   branches:   string[];     // distinct gitBranch values
@@ -158,7 +162,8 @@ interface ProseMsg {
 
 Rationale for the three non-obvious fields:
 
-- `cwd` is the **last** recorded value, validated against disk — this is the F6 fix.
+- `cwd` is the **last** recorded value that matches the project directory, else the last
+  one, validated against disk — this is the F6 fix.
 - `firstTs`/`lastTs` come from message timestamps, so the date window means "when
   we actually talked", surviving mtime-preserving file copies and long sessions.
 - `prLinks` is first-class: the corpus holds 1,418 `pr-link` records and

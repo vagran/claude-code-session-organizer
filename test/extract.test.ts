@@ -34,12 +34,19 @@ describe('extractSession', () => {
     expect(prose.map(p => p.r)).toEqual(['u', 'a']);
   });
 
-  it('takes the LAST cwd, not the first, and not the directory name (F6)', () => {
+  it('takes the LAST cwd when none matches the directory name (F6)', () => {
     const text = [
       line({ type: 'user', cwd: '/first', timestamp: '2026-08-01T00:00:00Z', message: { content: 'a' } }),
       line({ type: 'user', cwd: '/second', timestamp: '2026-08-01T00:00:01Z', message: { content: 'b' } }),
     ].join('\n');
     expect(extractSession(f(), text).meta.cwd).toBe('/second');
+  });
+
+  it('keeps the project folder when the shell has moved to another one (F6)', () => {
+    const at = (cwd: string) => line({ type: 'user', cwd, timestamp: '2026-08-01T00:00:00Z', message: { content: 'a' } });
+    expect(extractSession(f(), [at('/w/a'), at('/w/other')].join('\n')).meta.cwd).toBe('/w/a');
+    expect(extractSession(f(), [at('/w/a'), at('/w/a/sub')].join('\n')).meta.cwd).toBe('/w/a');
+    expect(extractSession(f(), [at('/w/other'), at('/w/a')].join('\n')).meta.cwd).toBe('/w/a');
   });
 
   it('captures title, pr links, branches and real timestamps', () => {

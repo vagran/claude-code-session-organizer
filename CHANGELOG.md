@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+**A session that changed folder no longer disappears.** A session was filed under the
+last folder its shell was in, so one that had run `cd` into another repository left this
+workspace's sidebar, both ACTIVE and CLOSED, and opening it targeted the wrong window.
+A session now stays with the project it was started in. The index is rebuilt once.
+
 ## 1.0.0
 
 First release of the fork of
